@@ -76,7 +76,7 @@ The login page lists the seeded users. Pick one and press **Continue**. The web 
 
 1. **Neha (reception):** book Sara with Dr. Asha Rao, then try the same slot for another patient. The second booking is refused with `SLOT_TAKEN`. Add Kabir to the waitlist and cancel a booking: the freed slot goes to the first patient waiting.
 2. **Dr. Asha Rao:** open John's record, start an encounter, add a diagnosis, prescribe, and order a lab test.
-3. **Imran (lab):** mark the sample collected and enter the result. A wrong unit or an impossible value is rejected; the result gets a low, normal, high or critical flag.
+3. **Imran (lab):** mark the sample collected and enter the result. A wrong unit or an impossible value is rejected; the result gets a low, normal or high flag.
 4. **Priya (billing):** record a payment on John's invoice. Sending the same request twice records it once.
 5. **Ravi (nurse):** try to open Arjun's record, who is not in Ravi's care. Access is denied.
 6. **Admin:** see utilisation, wait times and lab turnaround, and filter the audit log to denied actions to find Ravi's attempt.
@@ -134,5 +134,7 @@ Root `.env` (Docker Compose):
 | `AI_ENABLED` | `true` | `false` turns off every AI feature; the rest of the app works the same |
 | `AI_PROVIDER` | `mock` | `mock` or `openai` (any OpenAI-compatible endpoint) |
 | `AI_BASE_URL`, `AI_MODEL`, `AI_API_KEY` | empty | Used when `AI_PROVIDER=openai` |
+
+Full documentation (PDF): [docs/MediCore-Documentation.pdf](docs/MediCore-Documentation.pdf)
 
 More detail: [Architecture](docs/architecture.md) · [AI features](docs/ai.md) · [Incident report](docs/incident-report.md)

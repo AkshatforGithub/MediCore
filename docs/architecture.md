@@ -102,6 +102,7 @@ stateDiagram-v2
     booked --> cancelled
     booked --> no_show
     checked_in --> completed
+    checked_in --> cancelled
   }
   state Encounter {
     [*] --> scheduled
@@ -120,6 +121,7 @@ stateDiagram-v2
     ordered --> collected
     collected --> resulted
     ordered --> cancelled
+    collected --> cancelled
   }
 ```
 

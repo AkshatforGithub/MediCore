@@ -2104,7 +2104,6 @@ components:
           - low
           - normal
           - high
-          - critical
         note: *id001
     Invoice:
       type: object
