@@ -218,7 +218,7 @@ export const documentChunks = pgTable('document_chunks', {
   chunkIndex: integer('chunk_index').notNull(),
   content: text('content').notNull(),
   contentHash: varchar('content_hash', { length: 64 }).notNull(),
-  embedding: vector('embedding', { dimensions: 64 }).notNull(),
+  embedding: vector('embedding', { dimensions: 256 }).notNull(),
   embedVersion: varchar('embed_version', { length: 30 }).notNull(),
   accessScope: varchar('access_scope', { length: 20 }).notNull().default('clinical'),
   deletedAt: ts('deleted_at'),

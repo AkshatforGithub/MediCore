@@ -1,0 +1,10 @@
+appointment_id,doctor,scheduled_at,seen_at,status
+A-1,Dr. Asha Rao,2026-12-01T09:00:00Z,2026-12-01T09:12:00Z,completed
+A-2,Dr. Asha Rao,2026-12-01T09:30:00Z,2026-12-01T09:51:00Z,completed
+A-3,Dr. Asha Rao,2026-12-01T10:00:00Z,,no_show
+A-4,Dr. Vikram Shah,2026-12-01T09:00:00Z,2026-12-01T09:05:00Z,completed
+A-5,Dr. Vikram Shah,2026-12-01T09:30:00Z,,cancelled
+A-6,Dr. Vikram Shah,2026-12-01T10:00:00Z,2026-12-01T10:02:00Z,completed
+A-6,Dr. Vikram Shah,2026-12-01T10:30:00Z,2026-12-01T10:31:00Z,completed
+A-7,Dr. Asha Rao,not-a-date,,completed
+A-8,Dr. Asha Rao,2026-12-02T09:00:00Z,2026-12-02T09:03:00Z,unknown

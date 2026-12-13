@@ -1,0 +1,8 @@
+{
+  "LIPID": {"name": "LDL cholesterol", "units": ["mg/dL"], "low": 0, "high": 130, "min": 0, "max": 1000},
+  "HBA1C": {"name": "HbA1c", "units": ["%"], "low": 4, "high": 6.4, "min": 2, "max": 20},
+  "CBC": {"name": "Haemoglobin", "units": ["g/dL"], "low": 12, "high": 15.5, "min": 1, "max": 25},
+  "TROP": {"name": "Troponin I", "units": ["ng/L"], "low": 0, "high": 14, "min": 0, "max": 50000},
+  "TSH": {"name": "TSH", "units": ["mIU/L"], "low": 0.4, "high": 4.0, "min": 0, "max": 100},
+  "GLU": {"name": "Fasting glucose", "units": ["mg/dL"], "low": 70, "high": 99, "min": 10, "max": 1000}
+}

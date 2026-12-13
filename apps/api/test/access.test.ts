@@ -79,7 +79,7 @@ describe('record-level access', () => {
   it('removes indexed AI text when AI consent is revoked', async () => {
     await db.insert(documentChunks).values({
       patientId: P.john, sourceType: 'encounter', sourceId: 1, chunkIndex: 0, content: 'note', contentHash: 'x',
-      embedding: Array(64).fill(0.1), embedVersion: 'test',
+      embedding: Array(256).fill(0.1), embedVersion: 'test',
     });
     await as(U.john).put(`/v1/patients/${P.john}/consents/ai_processing`).send({ status: 'revoked' });
     const live = await db.select().from(documentChunks).where(and(eq(documentChunks.patientId, P.john), isNull(documentChunks.deletedAt)));
