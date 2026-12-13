@@ -135,6 +135,6 @@ Root `.env` (Docker Compose):
 | `AI_PROVIDER` | `mock` | `mock` or `openai` (any OpenAI-compatible endpoint) |
 | `AI_BASE_URL`, `AI_MODEL`, `AI_API_KEY` | empty | Used when `AI_PROVIDER=openai` |
 
-Full documentation (PDF): [docs/MediCore-Documentation.pdf](docs/MediCore-Documentation.pdf)
+Full documentation (PDF): [docs/MediCore-Documentation.pdf](docs/MediCore-Documentation.pdf) · Demo video: [docs/MediCore-Demo.mp4](docs/MediCore-Demo.mp4)
 
 More detail: [Architecture](docs/architecture.md) · [AI features](docs/ai.md) · [Incident report](docs/incident-report.md)
