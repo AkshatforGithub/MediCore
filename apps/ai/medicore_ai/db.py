@@ -14,7 +14,7 @@ def pool() -> ConnectionPool:
     global _pool
     if _pool is None:
         _pool = ConnectionPool(get_settings().database_url, min_size=1, max_size=5, open=True,
-                               kwargs={"row_factory": dict_row})
+                               kwargs={"row_factory": dict_row, "prepare_threshold": None})
     return _pool
 
 

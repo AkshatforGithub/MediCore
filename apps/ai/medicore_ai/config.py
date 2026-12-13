@@ -1,3 +1,4 @@
+import os
 from functools import lru_cache
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -7,7 +8,9 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     database_url: str = "postgresql://medicore:medicore-dev@localhost:5433/medicore"
-    api_url: str = "http://localhost:4000"
+    # On Vercel the API is reached through the project's production domain.
+    api_url: str = (f"https://{os.environ['VERCEL_PROJECT_PRODUCTION_URL']}"
+                    if os.environ.get("VERCEL_PROJECT_PRODUCTION_URL") else "http://localhost:4000")
 
     ai_enabled: bool = True
     ai_provider: str = "mock"  # mock | openai

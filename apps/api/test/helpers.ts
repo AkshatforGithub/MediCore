@@ -1,5 +1,5 @@
 import request from 'supertest';
-import { createApp } from '../src/app.js';
+import { createApp } from '../src/http.js';
 import { db } from '../src/db/client.js';
 import { seed, nextWeekday } from '../src/db/seed.js';
 

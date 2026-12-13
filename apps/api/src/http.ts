@@ -1,6 +1,8 @@
-import express, { type NextFunction, type Request, type Response } from 'express';
+import express, { type NextFunction, type Request, type RequestHandler, type Response } from 'express';
 import { randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { pinoHttp } from 'pino-http';
 import swaggerUi from 'swagger-ui-express';
 import YAML from 'yaml';
@@ -25,8 +27,20 @@ import { aiRouter } from './modules/ai/routes.js';
 // Driver and Postgres codes that mean the database cannot be reached.
 const DB_DOWN_CODES = new Set(['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'ETIMEDOUT', 'ECONNRESET', '57P01', '57P03', '08001', '08006']);
 
-export function createApp() {
+// The spec sits next to package.json; the lookup also covers bundled deployments.
+function specPath() {
+  const candidates = [
+    fileURLToPath(new URL('../openapi.yaml', import.meta.url)),
+    fileURLToPath(new URL('./openapi.yaml', import.meta.url)),
+    join(process.cwd(), 'openapi.yaml'),
+    join(process.cwd(), 'apps/api/openapi.yaml'),
+  ];
+  return candidates.find((p) => existsSync(p)) ?? candidates[0];
+}
+
+export function createApp(opts: { before?: RequestHandler } = {}) {
   const app = express();
+  if (opts.before) app.use(opts.before);
   app.disable('x-powered-by');
 
   app.use((req, res, next) => {
@@ -56,7 +70,7 @@ export function createApp() {
     }
   });
 
-  const spec = YAML.parse(readFileSync(new URL('../openapi.yaml', import.meta.url), 'utf8'));
+  const spec = YAML.parse(readFileSync(specPath(), 'utf8'));
   app.get('/openapi.json', (_req, res) => { res.json(spec); });
   app.use('/docs', swaggerUi.serve, swaggerUi.setup(spec));
 

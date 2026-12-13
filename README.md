@@ -82,6 +82,30 @@ The login page lists the seeded users. Pick one and press **Continue**. The web 
 6. **Admin:** see utilisation, wait times and lab turnaround, and filter the audit log to denied actions to find Ravi's attempt.
 7. **Dr. Asha Rao, Assistant:** stream a summary of John's record with numbered sources, search the record, then start the follow-up agent and approve its proposed slot.
 
+## Hosted on Vercel
+
+Live at **https://medicore-flame.vercel.app**.
+
+`vercel.json` deploys the three apps as services of one Vercel project:
+
+| Service | Root | Public routes |
+|---|---|---|
+| `web` | `apps/web` | everything not listed below |
+| `api` | `apps/api` (entry `src/index.ts`) | `/v1/*`, `/docs`, `/openapi.json`, `/health`, `/ready` |
+| `ai` | `apps/ai` (`medicore_ai.main:app`) | none; the API reaches it through a service binding (`AI_SERVICE_URL`) |
+
+The database is a Neon Postgres connected to the project, which provides `DATABASE_URL`. The project also sets `AI_ENABLED`, `AI_PROVIDER` and `DB_CONNECT_TIMEOUT_MS`. On Vercel the notification outbox is sent after each request that changes data.
+
+To deploy, migrate and seed:
+
+```bash
+vercel deploy --prod
+vercel env pull .env.local
+cd apps/api
+DATABASE_URL="<DATABASE_URL_UNPOOLED from .env.local>" npm run db:migrate
+DATABASE_URL="<DATABASE_URL_UNPOOLED from .env.local>" npm run db:seed
+```
+
 ## Tests
 
 ```bash

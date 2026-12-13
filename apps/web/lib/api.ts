@@ -1,6 +1,7 @@
 import { getSession } from './session';
 
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
+// On Vercel the API is served from the same origin as the web app.
+export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? (process.env.NEXT_PUBLIC_VERCEL_ENV ? '' : 'http://localhost:4000');
 
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string, public details?: { path: string; message: string }[]) {

@@ -13,6 +13,7 @@ export const config = {
     : required('DATABASE_URL'),
   aiServiceUrl: process.env.AI_SERVICE_URL ?? 'http://localhost:8001',
   aiTimeoutMs: Number(process.env.AI_TIMEOUT_MS ?? 15000),
+  dbConnectTimeoutMs: Number(process.env.DB_CONNECT_TIMEOUT_MS ?? 5000),
   notifyIntervalMs: Number(process.env.NOTIFY_INTERVAL_MS ?? 5000),
   logLevel: process.env.LOG_LEVEL ?? (process.env.NODE_ENV === 'test' ? 'silent' : 'info'),
 };
