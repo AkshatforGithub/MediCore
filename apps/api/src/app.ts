@@ -84,6 +84,10 @@ export function createApp() {
     if (err && typeof err === 'object' && 'type' in err && (err as { type: string }).type === 'entity.parse.failed') {
       return res.status(400).json({ error: { code: 'MALFORMED_JSON', message: 'Request body is not valid JSON', requestId: req.id } });
     }
+    const pgCode = (err as { code?: string; cause?: { code?: string } })?.cause?.code ?? (err as { code?: string })?.code;
+    if (pgCode === '23505' || pgCode === '23P01') {
+      return res.status(409).json({ error: { code: 'CONFLICT', message: 'This change conflicts with an existing record', requestId: req.id } });
+    }
     req.log.error({ err }, 'unhandled error');
     const dbDown = err && typeof err === 'object' && 'code' in err && ['ECONNREFUSED', '57P01', '57P03'].includes(String((err as { code: string }).code));
     res.status(dbDown ? 503 : 500).json({
