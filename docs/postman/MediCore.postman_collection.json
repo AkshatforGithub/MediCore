@@ -1,0 +1,1817 @@
+{
+  "info": {
+    "_postman_id": "7cbbdce0-5470-525a-a807-2480466c1d56",
+    "name": "MediCore API",
+    "description": "Requests for every MediCore endpoint. Set X-User-Id to act as a seeded user: 1 Dr. Asha Rao, 2 Dr. Vikram Shah, 3 Neha Singh (reception), 4 Ravi Kumar (nurse), 5 Imran Shaikh (lab), 6 Priya Menon (billing), 7 Admin, 8 John Mathew (patient), 9 Sara Thomas (patient).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000"
+    },
+    {
+      "key": "date",
+      "value": "2026-12-14"
+    },
+    {
+      "key": "slotStart",
+      "value": "2026-12-14T11:00:00Z"
+    },
+    {
+      "key": "slotEnd",
+      "value": "2026-12-14T11:30:00Z"
+    },
+    {
+      "key": "correlationId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Session",
+      "item": [
+        {
+          "name": "List users to sign in as",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/session/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "session",
+                "users"
+              ]
+            },
+            "description": "List users to sign in as"
+          }
+        },
+        {
+          "name": "Current user",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "1",
+                "description": "User to act as"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/session/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "session",
+                "me"
+              ]
+            },
+            "description": "Current user"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Patients",
+      "item": [
+        {
+          "name": "List and search patients (doctors, nurses and patients see only their own)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "1",
+                "description": "User to act as"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/patients",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "patients"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "pageSize",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "List and search patients (doctors, nurses and patients see only their own)"
+          }
+        },
+        {
+          "name": "Register a patient",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "3",
+                "description": "User to act as"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/patients",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "patients"
+              ]
+            },
+            "description": "Register a patient\n\nRoles: receptionist, admin",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Anita Desai\",\n  \"dateOfBirth\": \"1990-04-12\",\n  \"sex\": \"female\",\n  \"phone\": \"+91 98100 22334\",\n  \"primaryDoctorId\": 1,\n  \"consents\": {\n    \"treatment\": true,\n    \"dataSharing\": false,\n    \"aiProcessing\": true\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Patient demographics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "1",
+                "description": "User to act as"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/patients/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "patients",
+                "1"
+              ]
+            },
+            "description": "Patient demographics"
+          }
+        },
+        {
+          "name": "Update contact details or doctor",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "3",
+                "description": "User to act as"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/patients/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "patients",
+                "1"
+              ]
+            },
+            "description": "Update contact details or doctor\n\nRoles: receptionist, admin",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+91 98100 99999\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Clinical record: encounters, diagnoses, prescriptions, labs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "1",
+                "description": "User to act as"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/patients/1/record",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "patients",
+                "1",
+                "record"
+              ]
+            },
+            "description": "Clinical record: encounters, diagnoses, prescriptions, labs\n\nRoles: doctor, nurse, admin, patient"
+          }
+        },
+        {
+          "name": "Invoices for a patient",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "6",
+                "description": "User to act as"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/patients/1/invoices",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "patients",
+                "1",
+                "invoices"
+              ]
+            },
+            "description": "Invoices for a patient\n\nRoles: billing, admin, patient"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consents",
+      "item": [
+        {
+          "name": "Consent status by scope",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "1",
+                "description": "User to act as"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/patients/1/consents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "patients",
+                "1",
+                "consents"
+              ]
+            },
+            "description": "Consent status by scope"
+          }
+        },
+        {
+          "name": "Grant or revoke a consent (revoking AI processing removes indexed text)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "3",
+                "description": "User to act as"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/patients/1/consents/ai_processing",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "patients",
+                "1",
+                "consents",
+                "ai_processing"
+              ]
+            },
+            "description": "Grant or revoke a consent (revoking AI processing removes indexed text)\n\nRoles: receptionist, admin, patient",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"revoked\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Staff",
+      "item": [
+        {
+          "name": "Departments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "1",
+                "description": "User to act as"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/departments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "departments"
+              ]
+            },
+            "description": "Departments"
+          }
+        },
+        {
+          "name": "Staff list",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "1",
+                "description": "User to act as"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/staff",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "staff"
+              ],
+              "query": [
+                {
+                  "key": "role",
+                  "value": "doctor",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Staff list"
+          }
+        },
+        {
+          "name": "Free 30-minute slots for a doctor on a date (UTC)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "1",
+                "description": "User to act as"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/doctors/1/slots?date={{date}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "doctors",
+                "1",
+                "slots"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "{{date}}"
+                }
+              ]
+            },
+            "description": "Free 30-minute slots for a doctor on a date (UTC)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Appointments",
+      "item": [
+        {
+          "name": "List appointments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "1",
+                "description": "User to act as"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/appointments?date={{date}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "appointments"
+              ],
+              "query": [
+                {
+                  "key": "doctorId",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "patientId",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "date",
+                  "value": "{{date}}",
+                  "disabled": false
+                }
+              ]
+            },
+            "description": "List appointments"
+          }
+        },
+        {
+          "name": "Book an appointment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "1",
+                "description": "User to act as"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/appointments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "appointments"
+              ]
+            },
+            "description": "Book an appointment. Overlapping bookings for a doctor return 409 SLOT_TAKEN; a repeated Idempotency-Key returns the first booking.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": 1,\n  \"doctorId\": 1,\n  \"startsAt\": \"{{slotStart}}\",\n  \"endsAt\": \"{{slotEnd}}\",\n  \"reason\": \"Follow-up\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cancel",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "1",
+                "description": "User to act as"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/appointments/1/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "appointments",
+                "1",
+                "cancel"
+              ]
+            },
+            "description": "Cancel; the first matching waitlist entry is booked into the freed slot"
+          }
+        },
+        {
+          "name": "Check in for today's appointment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "3",
+                "description": "User to act as"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/appointments/1/check-in",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "appointments",
+                "1",
+                "check-in"
+              ]
+            },
+            "description": "Check in for today's appointment; opens an encounter\n\nRoles: receptionist, nurse, admin"
+          }
+        },
+        {
+          "name": "Waiting patients",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "3",
+                "description": "User to act as"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/waitlist",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "waitlist"
+              ],
+              "query": [
+                {
+                  "key": "doctorId",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Waiting patients\n\nRoles: receptionist, doctor, admin"
+          }
+        },
+        {
+          "name": "Add to the waitlist",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "3",
+                "description": "User to act as"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/waitlist",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "waitlist"
+              ]
+            },
+            "description": "Add to the waitlist\n\nRoles: receptionist, admin",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": 3,\n  \"doctorId\": 1,\n  \"preferredDate\": \"{{date}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Encounters",
+      "item": [
+        {
+          "name": "Open an encounter",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "1",
+                "description": "User to act as"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/encounters",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "encounters"
+              ]
+            },
+            "description": "Open an encounter\n\nRoles: doctor",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": 1,\n  \"reason\": \"Review of lipid results\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Encounters for patients in the caller's care",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "1",
+                "description": "User to act as"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/encounters",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "encounters"
+              ]
+            },
+            "description": "Encounters for patients in the caller's care\n\nRoles: doctor, nurse, admin"
+          }
+        },
+        {
+          "name": "Encounter with diagnoses, prescriptions and lab orders",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "1",
+                "description": "User to act as"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/encounters/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "encounters",
+                "1"
+              ]
+            },
+            "description": "Encounter with diagnoses, prescriptions and lab orders\n\nRoles: doctor, nurse, admin"
+          }
+        },
+        {
+          "name": "scheduled \u2192 in_progress \u2192 completed",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "1",
+                "description": "User to act as"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/encounters/1/transition",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "encounters",
+                "1",
+                "transition"
+              ]
+            },
+            "description": "scheduled \u2192 in_progress \u2192 completed\n\nRoles: doctor",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"to\": \"in_progress\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Replace notes on an open encounter",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "1",
+                "description": "User to act as"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/encounters/1/notes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "encounters",
+                "1",
+                "notes"
+              ]
+            },
+            "description": "Replace notes on an open encounter\n\nRoles: doctor",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"Feels well. BP 132/84.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add an ICD-10 diagnosis",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "1",
+                "description": "User to act as"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/encounters/1/diagnoses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "encounters",
+                "1",
+                "diagnoses"
+              ]
+            },
+            "description": "Add an ICD-10 diagnosis\n\nRoles: doctor",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"I10\",\n  \"description\": \"Essential hypertension\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Prescribe (starts as draft",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "1",
+                "description": "User to act as"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/encounters/1/prescriptions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "encounters",
+                "1",
+                "prescriptions"
+              ]
+            },
+            "description": "Prescribe (starts as draft; one active prescription per medicine)\n\nRoles: doctor",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"medication\": \"Amlodipine\",\n  \"dose\": \"5 mg\",\n  \"frequency\": \"Once daily\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "draft \u2192 active \u2192 completed, or cancelled",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "1",
+                "description": "User to act as"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/prescriptions/1/transition",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "prescriptions",
+                "1",
+                "transition"
+              ]
+            },
+            "description": "draft \u2192 active \u2192 completed, or cancelled\n\nRoles: doctor",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"to\": \"active\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Order a lab test",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "1",
+                "description": "User to act as"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/encounters/1/lab-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "encounters",
+                "1",
+                "lab-orders"
+              ]
+            },
+            "description": "Order a lab test\n\nRoles: doctor",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"testCode\": \"HBA1C\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Labs",
+      "item": [
+        {
+          "name": "Lab test catalogue with units and reference ranges",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "1",
+                "description": "User to act as"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/lab-tests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "lab-tests"
+              ]
+            },
+            "description": "Lab test catalogue with units and reference ranges"
+          }
+        },
+        {
+          "name": "Lab worklist",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "5",
+                "description": "User to act as"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/lab-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "lab-orders"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Lab worklist\n\nRoles: lab_tech, doctor, admin"
+          }
+        },
+        {
+          "name": "Mark sample collected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "5",
+                "description": "User to act as"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/lab-orders/1/collect",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "lab-orders",
+                "1",
+                "collect"
+              ]
+            },
+            "description": "Mark sample collected\n\nRoles: lab_tech"
+          }
+        },
+        {
+          "name": "Enter a result",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "5",
+                "description": "User to act as"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/lab-orders/1/result",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "lab-orders",
+                "1",
+                "result"
+              ]
+            },
+            "description": "Enter a result; unit and plausible range are checked and a flag is computed\n\nRoles: lab_tech",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"value\": 2.1,\n  \"unit\": \"mIU/L\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Billing",
+      "item": [
+        {
+          "name": "Invoices",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "6",
+                "description": "User to act as"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/invoices",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "invoices"
+              ]
+            },
+            "description": "Invoices\n\nRoles: billing, admin, patient"
+          }
+        },
+        {
+          "name": "Create an invoice",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "6",
+                "description": "User to act as"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/invoices",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "invoices"
+              ]
+            },
+            "description": "Create an invoice\n\nRoles: billing, admin",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": 1,\n  \"items\": [\n    {\n      \"description\": \"Consultation\",\n      \"amountCents\": 80000\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Invoice with items and payments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "6",
+                "description": "User to act as"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/invoices/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "invoices",
+                "1"
+              ]
+            },
+            "description": "Invoice with items and payments\n\nRoles: billing, admin, patient"
+          }
+        },
+        {
+          "name": "Record a payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "6",
+                "description": "User to act as"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/invoices/1/payments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "invoices",
+                "1",
+                "payments"
+              ]
+            },
+            "description": "Record a payment. The Idempotency-Key makes retries safe: the same key returns the first payment.\n\nRoles: billing",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amountCents\": 50000,\n  \"method\": \"card\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Audit log",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "7",
+                "description": "User to act as"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/audit-logs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "audit-logs"
+              ],
+              "query": [
+                {
+                  "key": "outcome",
+                  "value": "denied",
+                  "disabled": true
+                },
+                {
+                  "key": "patientId",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "actorId",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "pageSize",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Audit log\n\nRoles: admin"
+          }
+        },
+        {
+          "name": "Notification outbox with counts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "7",
+                "description": "User to act as"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/notifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "notifications"
+              ]
+            },
+            "description": "Notification outbox with counts\n\nRoles: admin"
+          }
+        },
+        {
+          "name": "Queue failed notifications again",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "7",
+                "description": "User to act as"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/notifications/retry-failed",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "notifications",
+                "retry-failed"
+              ]
+            },
+            "description": "Queue failed notifications again\n\nRoles: admin"
+          }
+        }
+      ]
+    },
+    {
+      "name": "FHIR",
+      "item": [
+        {
+          "name": "Patient as a FHIR R4 resource",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "1",
+                "description": "User to act as"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/fhir/Patient/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "fhir",
+                "Patient",
+                "1"
+              ]
+            },
+            "description": "Patient as a FHIR R4 resource"
+          }
+        },
+        {
+          "name": "Appointment as a FHIR R4 resource",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "1",
+                "description": "User to act as"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/fhir/Appointment/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "fhir",
+                "Appointment",
+                "1"
+              ]
+            },
+            "description": "Appointment as a FHIR R4 resource"
+          }
+        },
+        {
+          "name": "Encounter as a FHIR R4 resource",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "1",
+                "description": "User to act as"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/fhir/Encounter/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "fhir",
+                "Encounter",
+                "1"
+              ]
+            },
+            "description": "Encounter as a FHIR R4 resource"
+          }
+        },
+        {
+          "name": "Observation as a FHIR R4 resource",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "1",
+                "description": "User to act as"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/fhir/Observation/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "fhir",
+                "Observation",
+                "1"
+              ]
+            },
+            "description": "Observation as a FHIR R4 resource"
+          }
+        },
+        {
+          "name": "Import a FHIR R4 Patient",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "3",
+                "description": "User to act as"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/fhir/Patient",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "fhir",
+                "Patient"
+              ]
+            },
+            "description": "Import a FHIR R4 Patient; invalid input returns an OperationOutcome\n\nRoles: receptionist, admin",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resourceType\": \"Patient\",\n  \"name\": [\n    {\n      \"family\": \"Iyer\",\n      \"given\": [\n        \"Rohan\"\n      ]\n    }\n  ],\n  \"gender\": \"male\",\n  \"birthDate\": \"1985-09-30\",\n  \"telecom\": [\n    {\n      \"system\": \"phone\",\n      \"value\": \"+91 99000 11223\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "AI",
+      "item": [
+        {
+          "name": "Whether AI features are on and reachable",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "1",
+                "description": "User to act as"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/ai/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ai",
+                "status"
+              ]
+            },
+            "description": "Whether AI features are on and reachable"
+          }
+        },
+        {
+          "name": "Stream a cited summary (Server-Sent Events: meta, token, done, error)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "1",
+                "description": "User to act as"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/ai/patients/1/summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ai",
+                "patients",
+                "1",
+                "summary"
+              ]
+            },
+            "description": "Stream a cited summary (Server-Sent Events: meta, token, done, error)\n\nRoles: doctor, nurse"
+          }
+        },
+        {
+          "name": "Semantic search over records the caller may see",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "1",
+                "description": "User to act as"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/ai/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ai",
+                "search"
+              ]
+            },
+            "description": "Semantic search over records the caller may see\n\nRoles: doctor, nurse, admin",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"cholesterol statin\",\n  \"patientId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Re-index a patient's notes and results",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "1",
+                "description": "User to act as"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/ai/patients/1/reindex",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ai",
+                "patients",
+                "1",
+                "reindex"
+              ]
+            },
+            "description": "Re-index a patient's notes and results\n\nRoles: doctor, admin"
+          }
+        },
+        {
+          "name": "Rate an AI answer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "1",
+                "description": "User to act as"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/ai/feedback",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ai",
+                "feedback"
+              ]
+            },
+            "description": "Rate an AI answer",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correlationId\": \"{{correlationId}}\",\n  \"helpful\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Start the follow-up booking agent",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "1",
+                "description": "User to act as"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/ai/agent/runs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ai",
+                "agent",
+                "runs"
+              ]
+            },
+            "description": "Start the follow-up booking agent; it stops at awaiting_approval\n\nRoles: doctor",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": 1,\n  \"reason\": \"Follow-up\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Agent run state",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "1",
+                "description": "User to act as"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/ai/agent/runs/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ai",
+                "agent",
+                "runs",
+                "1"
+              ]
+            },
+            "description": "Agent run state\n\nRoles: doctor"
+          }
+        },
+        {
+          "name": "Approve (books once) or reject the proposal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "1",
+                "description": "User to act as"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/ai/agent/runs/1/decision",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ai",
+                "agent",
+                "runs",
+                "1",
+                "decision"
+              ]
+            },
+            "description": "Approve (books once) or reject the proposal\n\nRoles: doctor",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"approve\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Operational analytics for the last 30 days",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "7",
+                "description": "User to act as"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/ai/analytics/utilization",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ai",
+                "analytics",
+                "utilization"
+              ]
+            },
+            "description": "Operational analytics for the last 30 days\n\nRoles: admin, doctor"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Process is up",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Process is up"
+          }
+        },
+        {
+          "name": "Database reachable",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ready",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ready"
+              ]
+            },
+            "description": "Database reachable"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,3 +1,2237 @@
 openapi: 3.1.0
-info: {title: MediCore API, version: 1.0.0}
-paths: {}
+info:
+  title: MediCore API
+  version: 1.0.0
+  description: Hospital appointments and patient care. Every /v1 request except /v1/session/users needs an X-User-Id header naming a seeded user;
+    the server looks up that user's role and applies role, record and consent rules. Errors use the shape {error:{code,message,requestId}}.
+servers:
+- url: http://localhost:4000
+security:
+- userId: []
+tags:
+- name: Session
+- name: Patients
+- name: Consents
+- name: Staff
+- name: Appointments
+- name: Encounters
+- name: Labs
+- name: Billing
+- name: Admin
+- name: FHIR
+- name: AI
+- name: Health
+paths:
+  /v1/session/users:
+    get:
+      tags:
+      - Session
+      summary: List users to sign in as
+      operationId: get_session_users
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: &id002
+                          type: integer
+                        name: &id001
+                          type: string
+                        role: *id001
+                        department: *id001
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+  /v1/session/me:
+    get:
+      tags:
+      - Session
+      summary: Current user
+      operationId: get_session_me
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id: *id002
+                      name: *id001
+                      role: *id001
+                      patientId: *id002
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+  /v1/patients:
+    get:
+      tags:
+      - Patients
+      summary: List and search patients (doctors, nurses and patients see only their own)
+      operationId: get_patients
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema: *id001
+        description: Name or MRN
+      - &id009
+        name: page
+        in: query
+        required: false
+        schema: *id002
+      - &id010
+        name: pageSize
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Patient'
+                  meta:
+                    $ref: '#/components/schemas/Page'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+    post:
+      tags:
+      - Patients
+      summary: Register a patient
+      operationId: post_patients
+      description: 'Roles: receptionist, admin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: *id001
+                dateOfBirth: &id004
+                  type: string
+                  format: date
+                sex:
+                  type: string
+                  enum:
+                  - male
+                  - female
+                  - other
+                phone: *id001
+                email:
+                  type: string
+                  format: email
+                primaryDoctorId: *id002
+                consents:
+                  type: object
+                  properties:
+                    treatment: &id003
+                      type: boolean
+                    dataSharing: *id003
+                    aiProcessing: *id003
+              required:
+              - name
+              - dateOfBirth
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Patient'
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+  /v1/patients/{id}:
+    get:
+      tags:
+      - Patients
+      summary: Patient demographics
+      operationId: get_patients_id
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Patient'
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+    patch:
+      tags:
+      - Patients
+      summary: Update contact details or doctor
+      operationId: patch_patients_id
+      description: 'Roles: receptionist, admin'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                phone: *id001
+                email: *id001
+                primaryDoctorId: *id002
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Patient'
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+  /v1/patients/{id}/record:
+    get:
+      tags:
+      - Patients
+      summary: 'Clinical record: encounters, diagnoses, prescriptions, labs'
+      operationId: get_patients_id_record
+      description: 'Roles: doctor, nurse, admin, patient'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      encounters:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Encounter'
+                      diagnoses:
+                        type: array
+                        items:
+                          type: object
+                      prescriptions:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Prescription'
+                      labs:
+                        type: array
+                        items:
+                          type: object
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+  /v1/patients/{id}/invoices:
+    get:
+      tags:
+      - Patients
+      summary: Invoices for a patient
+      operationId: get_patients_id_invoices
+      description: 'Roles: billing, admin, patient'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Invoice'
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+  /v1/patients/{id}/consents:
+    get:
+      tags:
+      - Consents
+      summary: Consent status by scope
+      operationId: get_patients_id_consents
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Consent'
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+  /v1/patients/{id}/consents/{scope}:
+    put:
+      tags:
+      - Consents
+      summary: Grant or revoke a consent (revoking AI processing removes indexed text)
+      operationId: put_patients_id_consents_scope
+      description: 'Roles: receptionist, admin, patient'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      - name: scope
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - treatment
+          - data_sharing
+          - ai_processing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum:
+                  - granted
+                  - revoked
+              required:
+              - status
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Consent'
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+  /v1/departments:
+    get:
+      tags:
+      - Staff
+      summary: Departments
+      operationId: get_departments
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: *id002
+                        name: *id001
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+  /v1/staff:
+    get:
+      tags:
+      - Staff
+      summary: Staff list
+      operationId: get_staff
+      parameters:
+      - name: role
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - receptionist
+          - doctor
+          - nurse
+          - lab_tech
+          - billing
+          - admin
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: *id002
+                        name: *id001
+                        role: *id001
+                        department: *id001
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+  /v1/doctors/{id}/slots:
+    get:
+      tags:
+      - Staff
+      summary: Free 30-minute slots for a doctor on a date (UTC)
+      operationId: get_doctors_id_slots
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      - name: date
+        in: query
+        required: true
+        schema: *id004
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Slot'
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+  /v1/appointments:
+    get:
+      tags:
+      - Appointments
+      summary: List appointments
+      operationId: get_appointments
+      parameters:
+      - name: doctorId
+        in: query
+        required: false
+        schema: *id002
+      - name: patientId
+        in: query
+        required: false
+        schema: *id002
+      - name: date
+        in: query
+        required: false
+        schema: *id004
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Appointment'
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+    post:
+      tags:
+      - Appointments
+      summary: Book an appointment. Overlapping bookings for a doctor return 409 SLOT_TAKEN; a repeated Idempotency-Key returns the first booking.
+      operationId: post_appointments
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: false
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                patientId: *id002
+                doctorId: *id002
+                startsAt: &id005
+                  type: string
+                  format: date-time
+                endsAt: *id005
+                reason: *id001
+              required:
+              - patientId
+              - doctorId
+              - startsAt
+              - endsAt
+      responses:
+        '201':
+          description: OK
+          content: &id006
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Appointment'
+                required:
+                - data
+        '200':
+          description: Replay of an earlier request with the same Idempotency-Key
+          content: *id006
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '409':
+          $ref: '#/components/responses/E409'
+  /v1/appointments/{id}/cancel:
+    post:
+      tags:
+      - Appointments
+      summary: Cancel; the first matching waitlist entry is booked into the freed slot
+      operationId: post_appointments_id_cancel
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      appointment:
+                        $ref: '#/components/schemas/Appointment'
+                      promoted:
+                        $ref: '#/components/schemas/Appointment'
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '409':
+          $ref: '#/components/responses/E409'
+  /v1/appointments/{id}/check-in:
+    post:
+      tags:
+      - Appointments
+      summary: Check in for today's appointment; opens an encounter
+      operationId: post_appointments_id_check_in
+      description: 'Roles: receptionist, nurse, admin'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      appointment:
+                        $ref: '#/components/schemas/Appointment'
+                      encounter:
+                        $ref: '#/components/schemas/Encounter'
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '409':
+          $ref: '#/components/responses/E409'
+  /v1/waitlist:
+    get:
+      tags:
+      - Appointments
+      summary: Waiting patients
+      operationId: get_waitlist
+      description: 'Roles: receptionist, doctor, admin'
+      parameters:
+      - name: doctorId
+        in: query
+        required: false
+        schema: *id002
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: *id002
+                        patientId: *id002
+                        patient: *id001
+                        doctorId: *id002
+                        doctor: *id001
+                        preferredDate: *id004
+                        status: *id001
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+    post:
+      tags:
+      - Appointments
+      summary: Add to the waitlist
+      operationId: post_waitlist
+      description: 'Roles: receptionist, admin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                patientId: *id002
+                doctorId: *id002
+                preferredDate: *id004
+              required:
+              - patientId
+              - doctorId
+              - preferredDate
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+  /v1/encounters:
+    post:
+      tags:
+      - Encounters
+      summary: Open an encounter
+      operationId: post_encounters
+      description: 'Roles: doctor'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                patientId: *id002
+                appointmentId: *id002
+                reason: *id001
+              required:
+              - patientId
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Encounter'
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+    get:
+      tags:
+      - Encounters
+      summary: Encounters for patients in the caller's care
+      operationId: get_encounters
+      description: 'Roles: doctor, nurse, admin'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Encounter'
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+  /v1/encounters/{id}:
+    get:
+      tags:
+      - Encounters
+      summary: Encounter with diagnoses, prescriptions and lab orders
+      operationId: get_encounters_id
+      description: 'Roles: doctor, nurse, admin'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Encounter'
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+  /v1/encounters/{id}/transition:
+    post:
+      tags:
+      - Encounters
+      summary: scheduled → in_progress → completed
+      operationId: post_encounters_id_transition
+      description: 'Roles: doctor'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                to:
+                  type: string
+                  enum:
+                  - in_progress
+                  - completed
+              required:
+              - to
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Encounter'
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '409':
+          $ref: '#/components/responses/E409'
+  /v1/encounters/{id}/notes:
+    patch:
+      tags:
+      - Encounters
+      summary: Replace notes on an open encounter
+      operationId: patch_encounters_id_notes
+      description: 'Roles: doctor'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                notes: *id001
+              required:
+              - notes
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Encounter'
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '409':
+          $ref: '#/components/responses/E409'
+  /v1/encounters/{id}/diagnoses:
+    post:
+      tags:
+      - Encounters
+      summary: Add an ICD-10 diagnosis
+      operationId: post_encounters_id_diagnoses
+      description: 'Roles: doctor'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code:
+                  type: string
+                  pattern: ^[A-Z][0-9]{2}(\.[0-9A-Z]{1,4})?$
+                description: *id001
+              required:
+              - code
+              - description
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+  /v1/encounters/{id}/prescriptions:
+    post:
+      tags:
+      - Encounters
+      summary: Prescribe (starts as draft; one active prescription per medicine)
+      operationId: post_encounters_id_prescriptions
+      description: 'Roles: doctor'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                medication: *id001
+                dose:
+                  type: string
+                  example: 20 mg
+                frequency: *id001
+              required:
+              - medication
+              - dose
+              - frequency
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Prescription'
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '409':
+          $ref: '#/components/responses/E409'
+  /v1/prescriptions/{id}/transition:
+    post:
+      tags:
+      - Encounters
+      summary: draft → active → completed, or cancelled
+      operationId: post_prescriptions_id_transition
+      description: 'Roles: doctor'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                to:
+                  type: string
+                  enum:
+                  - active
+                  - completed
+                  - cancelled
+              required:
+              - to
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Prescription'
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '409':
+          $ref: '#/components/responses/E409'
+  /v1/encounters/{id}/lab-orders:
+    post:
+      tags:
+      - Encounters
+      summary: Order a lab test
+      operationId: post_encounters_id_lab_orders
+      description: 'Roles: doctor'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                testCode:
+                  type: string
+                  enum:
+                  - LIPID
+                  - HBA1C
+                  - CBC
+                  - TROP
+                  - TSH
+                  - GLU
+              required:
+              - testCode
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/LabOrder'
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+  /v1/lab-tests:
+    get:
+      tags:
+      - Labs
+      summary: Lab test catalogue with units and reference ranges
+      operationId: get_lab_tests
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        code: *id001
+                        name: *id001
+                        units:
+                          type: array
+                          items: *id001
+                        refLow: &id007
+                          type: number
+                        refHigh: *id007
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+  /v1/lab-orders:
+    get:
+      tags:
+      - Labs
+      summary: Lab worklist
+      operationId: get_lab_orders
+      description: 'Roles: lab_tech, doctor, admin'
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - ordered
+          - collected
+          - resulted
+          - cancelled
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/LabOrder'
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+  /v1/lab-orders/{id}/collect:
+    post:
+      tags:
+      - Labs
+      summary: Mark sample collected
+      operationId: post_lab_orders_id_collect
+      description: 'Roles: lab_tech'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/LabOrder'
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '409':
+          $ref: '#/components/responses/E409'
+  /v1/lab-orders/{id}/result:
+    post:
+      tags:
+      - Labs
+      summary: Enter a result; unit and plausible range are checked and a flag is computed
+      operationId: post_lab_orders_id_result
+      description: 'Roles: lab_tech'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                value: *id007
+                unit: *id001
+                note: *id001
+              required:
+              - value
+              - unit
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/LabResult'
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '409':
+          $ref: '#/components/responses/E409'
+  /v1/invoices:
+    get:
+      tags:
+      - Billing
+      summary: Invoices
+      operationId: get_invoices
+      description: 'Roles: billing, admin, patient'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Invoice'
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+    post:
+      tags:
+      - Billing
+      summary: Create an invoice
+      operationId: post_invoices
+      description: 'Roles: billing, admin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                patientId: *id002
+                encounterId: *id002
+                items:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      description: *id001
+                      amountCents: *id002
+                    required:
+                    - description
+                    - amountCents
+              required:
+              - patientId
+              - items
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Invoice'
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+  /v1/invoices/{id}:
+    get:
+      tags:
+      - Billing
+      summary: Invoice with items and payments
+      operationId: get_invoices_id
+      description: 'Roles: billing, admin, patient'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Invoice'
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+  /v1/invoices/{id}/payments:
+    post:
+      tags:
+      - Billing
+      summary: 'Record a payment. The Idempotency-Key makes retries safe: the same key returns the first payment.'
+      operationId: post_invoices_id_payments
+      description: 'Roles: billing'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                amountCents: *id002
+                method:
+                  type: string
+                  enum:
+                  - card
+                  - cash
+                  - upi
+              required:
+              - amountCents
+              - method
+      responses:
+        '201':
+          description: OK
+          content: &id008
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      payment:
+                        $ref: '#/components/schemas/Payment'
+                      invoice:
+                        $ref: '#/components/schemas/Invoice'
+                  meta:
+                    type: object
+                    properties:
+                      replayed: *id003
+        '200':
+          description: Replay of an earlier request with the same Idempotency-Key
+          content: *id008
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '409':
+          $ref: '#/components/responses/E409'
+  /v1/audit-logs:
+    get:
+      tags:
+      - Admin
+      summary: Audit log
+      operationId: get_audit_logs
+      description: 'Roles: admin'
+      parameters:
+      - name: outcome
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - allowed
+          - denied
+      - name: patientId
+        in: query
+        required: false
+        schema: *id002
+      - name: actorId
+        in: query
+        required: false
+        schema: *id002
+      - *id009
+      - *id010
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AuditLog'
+                  meta:
+                    $ref: '#/components/schemas/Page'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+  /v1/notifications:
+    get:
+      tags:
+      - Admin
+      summary: Notification outbox with counts
+      operationId: get_notifications
+      description: 'Roles: admin'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                  meta:
+                    type: object
+                    properties:
+                      pending: *id002
+                      sent: *id002
+                      failed: *id002
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+  /v1/notifications/retry-failed:
+    post:
+      tags:
+      - Admin
+      summary: Queue failed notifications again
+      operationId: post_notifications_retry_failed
+      description: 'Roles: admin'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      retried: *id002
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+  /v1/fhir/Patient/{id}:
+    get:
+      tags:
+      - FHIR
+      summary: Patient as a FHIR R4 resource
+      operationId: get_fhir_Patient_id
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  resourceType:
+                    type: string
+                    enum:
+                    - Patient
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+  /v1/fhir/Appointment/{id}:
+    get:
+      tags:
+      - FHIR
+      summary: Appointment as a FHIR R4 resource
+      operationId: get_fhir_Appointment_id
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  resourceType:
+                    type: string
+                    enum:
+                    - Appointment
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+  /v1/fhir/Encounter/{id}:
+    get:
+      tags:
+      - FHIR
+      summary: Encounter as a FHIR R4 resource
+      operationId: get_fhir_Encounter_id
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  resourceType:
+                    type: string
+                    enum:
+                    - Encounter
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+  /v1/fhir/Observation/{id}:
+    get:
+      tags:
+      - FHIR
+      summary: Observation as a FHIR R4 resource
+      operationId: get_fhir_Observation_id
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  resourceType:
+                    type: string
+                    enum:
+                    - Observation
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+  /v1/fhir/Patient:
+    post:
+      tags:
+      - FHIR
+      summary: Import a FHIR R4 Patient; invalid input returns an OperationOutcome
+      operationId: post_fhir_Patient
+      description: 'Roles: receptionist, admin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                resourceType:
+                  type: string
+                  enum:
+                  - Patient
+                name:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      text: *id001
+                      family: *id001
+                      given:
+                        type: array
+                        items: *id001
+                gender:
+                  type: string
+                  enum:
+                  - male
+                  - female
+                  - other
+                  - unknown
+                birthDate: *id004
+                telecom:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      system: *id001
+                      value: *id001
+              required:
+              - resourceType
+              - name
+              - birthDate
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+  /v1/ai/status:
+    get:
+      tags:
+      - AI
+      summary: Whether AI features are on and reachable
+      operationId: get_ai_status
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      enabled: *id003
+                      provider: *id001
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+  /v1/ai/patients/{id}/summary:
+    post:
+      tags:
+      - AI
+      summary: 'Stream a cited summary (Server-Sent Events: meta, token, done, error)'
+      operationId: post_ai_patients_id_summary
+      description: 'Roles: doctor, nurse'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      responses:
+        '200':
+          description: OK
+          content:
+            text/event-stream:
+              schema: *id001
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '503':
+          $ref: '#/components/responses/E503'
+  /v1/ai/search:
+    post:
+      tags:
+      - AI
+      summary: Semantic search over records the caller may see
+      operationId: post_ai_search
+      description: 'Roles: doctor, nurse, admin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                query: *id001
+                patientId: *id002
+              required:
+              - query
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: *id002
+                        source_type: *id001
+                        source_id: *id002
+                        content: *id001
+                        score: *id007
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+  /v1/ai/patients/{id}/reindex:
+    post:
+      tags:
+      - AI
+      summary: Re-index a patient's notes and results
+      operationId: post_ai_patients_id_reindex
+      description: 'Roles: doctor, admin'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      indexed: *id002
+                      skipped: *id002
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+  /v1/ai/feedback:
+    post:
+      tags:
+      - AI
+      summary: Rate an AI answer
+      operationId: post_ai_feedback
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                correlationId: *id001
+                helpful: *id003
+                comment: *id001
+              required:
+              - correlationId
+              - helpful
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+  /v1/ai/agent/runs:
+    post:
+      tags:
+      - AI
+      summary: Start the follow-up booking agent; it stops at awaiting_approval
+      operationId: post_ai_agent_runs
+      description: 'Roles: doctor'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                patientId: *id002
+                reason: *id001
+              required:
+              - patientId
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/AgentRun'
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+  /v1/ai/agent/runs/{id}:
+    get:
+      tags:
+      - AI
+      summary: Agent run state
+      operationId: get_ai_agent_runs_id
+      description: 'Roles: doctor'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/AgentRun'
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+  /v1/ai/agent/runs/{id}/decision:
+    post:
+      tags:
+      - AI
+      summary: Approve (books once) or reject the proposal
+      operationId: post_ai_agent_runs_id_decision
+      description: 'Roles: doctor'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                decision:
+                  type: string
+                  enum:
+                  - approve
+                  - reject
+              required:
+              - decision
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/AgentRun'
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '409':
+          $ref: '#/components/responses/E409'
+  /v1/ai/analytics/{report}:
+    get:
+      tags:
+      - AI
+      summary: Operational analytics for the last 30 days
+      operationId: get_ai_analytics_report
+      description: 'Roles: admin, doctor'
+      parameters:
+      - name: report
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - utilization
+          - wait-times
+          - lab-turnaround
+          - population
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {}
+                required:
+                - data
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+  /health:
+    get:
+      tags:
+      - Health
+      summary: Process is up
+      security: []
+      responses:
+        '200':
+          description: OK
+  /ready:
+    get:
+      tags:
+      - Health
+      summary: Database reachable
+      security: []
+      responses:
+        '200':
+          description: Ready
+        '503':
+          description: Database down
+components:
+  securitySchemes:
+    userId:
+      type: apiKey
+      in: header
+      name: X-User-Id
+      description: Id of the user to act as (see /v1/session/users)
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: *id001
+            message: *id001
+            requestId: *id001
+            details:
+              type: array
+              items:
+                type: object
+                properties:
+                  path: *id001
+                  message: *id001
+          required:
+          - code
+          - message
+          - requestId
+      required:
+      - error
+    Patient:
+      type: object
+      properties:
+        id: *id002
+        mrn: *id001
+        name: *id001
+        dateOfBirth: *id004
+        sex:
+          type: string
+          enum:
+          - male
+          - female
+          - other
+        phone: *id001
+        email: *id001
+        primaryDoctorId: *id002
+        primaryDoctor: *id001
+    Appointment:
+      type: object
+      properties:
+        id: *id002
+        patientId: *id002
+        doctorId: *id002
+        startsAt: *id005
+        endsAt: *id005
+        status:
+          type: string
+          enum:
+          - booked
+          - checked_in
+          - completed
+          - cancelled
+          - no_show
+        reason: *id001
+    Slot:
+      type: object
+      properties:
+        startsAt: *id005
+        endsAt: *id005
+    Encounter:
+      type: object
+      properties:
+        id: *id002
+        patientId: *id002
+        doctorId: *id002
+        appointmentId: *id002
+        status:
+          type: string
+          enum:
+          - scheduled
+          - in_progress
+          - completed
+        reason: *id001
+        notes: *id001
+        startedAt: *id005
+        endedAt: *id005
+    Prescription:
+      type: object
+      properties:
+        id: *id002
+        encounterId: *id002
+        patientId: *id002
+        medication: *id001
+        dose: *id001
+        frequency: *id001
+        status:
+          type: string
+          enum:
+          - draft
+          - active
+          - completed
+          - cancelled
+    LabOrder:
+      type: object
+      properties:
+        id: *id002
+        encounterId: *id002
+        patientId: *id002
+        testCode: *id001
+        status:
+          type: string
+          enum:
+          - ordered
+          - collected
+          - resulted
+          - cancelled
+        orderedAt: *id005
+        collectedAt: *id005
+        resultedAt: *id005
+    LabResult:
+      type: object
+      properties:
+        id: *id002
+        labOrderId: *id002
+        value: *id001
+        unit: *id001
+        flag:
+          type: string
+          enum:
+          - low
+          - normal
+          - high
+          - critical
+        note: *id001
+    Invoice:
+      type: object
+      properties:
+        id: *id002
+        patientId: *id002
+        status:
+          type: string
+          enum:
+          - unpaid
+          - partially_paid
+          - paid
+        totalCents: *id002
+        paidCents: *id002
+        createdAt: *id005
+    Payment:
+      type: object
+      properties:
+        id: *id002
+        invoiceId: *id002
+        amountCents: *id002
+        method:
+          type: string
+          enum:
+          - card
+          - cash
+          - upi
+        idempotencyKey: *id001
+        createdAt: *id005
+    Consent:
+      type: object
+      properties:
+        scope:
+          type: string
+          enum:
+          - treatment
+          - data_sharing
+          - ai_processing
+        status:
+          type: string
+          enum:
+          - granted
+          - revoked
+        updatedAt: *id005
+    AuditLog:
+      type: object
+      properties:
+        id: *id002
+        at: *id005
+        actorId: *id002
+        actor: *id001
+        actorRole: *id001
+        action: *id001
+        resourceType: *id001
+        resourceId: *id001
+        patientId: *id002
+        requestId: *id001
+        outcome:
+          type: string
+          enum:
+          - allowed
+          - denied
+        detail:
+          type: object
+    AgentRun:
+      type: object
+      properties:
+        id: *id002
+        status:
+          type: string
+          enum:
+          - running
+          - awaiting_approval
+          - done
+          - rejected
+          - escalated
+          - failed
+        step: *id002
+        state:
+          type: object
+        proposal:
+          type: object
+          properties:
+            doctorId: *id002
+            startsAt: *id005
+            endsAt: *id005
+            reason: *id001
+    Page:
+      type: object
+      properties:
+        page: *id002
+        pageSize: *id002
+        total: *id002
+  responses:
+    E400:
+      description: Validation failed (VALIDATION_ERROR with per-field details)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E401:
+      description: Missing or unknown X-User-Id
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E403:
+      description: Role or record access denied (audited)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E404:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E409:
+      description: Conflict with current state
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E503:
+      description: Dependency unavailable
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
