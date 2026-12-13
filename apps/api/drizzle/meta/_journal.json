@@ -15,6 +15,13 @@
       "when": 1797151710061,
       "tag": "0001_constraints",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797152015191,
+      "tag": "0002_rx_unique",
+      "breakpoints": true
     }
   ]
 }
