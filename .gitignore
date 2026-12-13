@@ -1,7 +1,4 @@
 # local tooling
-CLAUDE.md
-.claude/
-docs/superpowers/
 
 # env
 .env
@@ -26,4 +23,3 @@ htmlcov/
 # misc
 .DS_Store
 *.log
-AGENTS.md

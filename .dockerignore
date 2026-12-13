@@ -9,6 +9,3 @@
 !**/.env.example
 .git
 docs
-CLAUDE.md
-.claude
-AGENTS.md
