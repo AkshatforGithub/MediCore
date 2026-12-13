@@ -16,6 +16,7 @@ export default function LabPage() {
   const { session } = useSession();
   const qc = useQueryClient();
   const [selected, setSelected] = useState<number | null>(null);
+  const [saved, setSaved] = useState<string | null>(null);
   const q = useQuery({ queryKey: ['lab-orders'], queryFn: () => api<{ data: Order[] }>('/v1/lab-orders'), enabled: !!session });
   const refresh = () => qc.invalidateQueries({ queryKey: ['lab-orders'] });
   const collect = useMutation({ mutationFn: (id: number) => api(`/v1/lab-orders/${id}/collect`, { method: 'POST' }), onSuccess: refresh });
@@ -26,6 +27,7 @@ export default function LabPage() {
       <PageTitle title="Lab worklist" sub="Orders waiting for collection or results." />
       <div className="flex flex-wrap items-start gap-6">
         <div className="flex min-w-0 flex-[1_1_520px] flex-col gap-4">
+          {saved && <Alert kind="success">{saved}</Alert>}
           <ErrorAlert error={collect.error} />
           <QueryState q={q} empty={(d) => d.data.length === 0}>
             {(d) => (
@@ -48,7 +50,7 @@ export default function LabPage() {
         </div>
         <div className="flex min-w-0 flex-[1_1_400px] flex-col gap-6">
           {order && order.status === 'collected' && order.test
-            ? <ResultForm key={order.id} order={order} onDone={() => { setSelected(null); refresh(); }} />
+            ? <ResultForm key={order.id} order={order} onDone={(msg) => { setSaved(msg); setSelected(null); refresh(); }} />
             : <Card><Empty>Mark a sample collected, then enter its result here.</Empty></Card>}
         </div>
       </div>
@@ -56,12 +58,11 @@ export default function LabPage() {
   );
 }
 
-function ResultForm({ order, onDone }: { order: Order; onDone: () => void }) {
+function ResultForm({ order, onDone }: { order: Order; onDone: (message: string) => void }) {
   const t = order.test!;
-  const [saved, setSaved] = useState<string | null>(null);
   const m = useMutation({
-    mutationFn: (b: unknown) => api<{ data: { flag: string } }>(`/v1/lab-orders/${order.id}/result`, { method: 'POST', body: b }),
-    onSuccess: (r) => { setSaved(r.data.flag); onDone(); },
+    mutationFn: (b: { value: number; unit: string }) => api<{ data: { flag: string } }>(`/v1/lab-orders/${order.id}/result`, { method: 'POST', body: b }),
+    onSuccess: (r, b) => onDone(`Result saved for LO-${order.id} ${t.name}, ${order.patient}: ${b.value} ${b.unit}, flagged ${r.data.flag}.`),
   });
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -82,7 +83,6 @@ function ResultForm({ order, onDone }: { order: Order; onDone: () => void }) {
           <textarea id="n" name="note" rows={3} className="resize-y rounded-lg border border-gray-300 p-2.5 text-sm" />
         </Field>
         <ErrorAlert error={m.error} />
-        {saved && <Alert kind="success">Result saved ({saved}).</Alert>}
         <div><Button type="submit" variant="primary" disabled={m.isPending}>Save result</Button></div>
       </form>
     </Card>
