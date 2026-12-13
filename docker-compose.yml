@@ -21,6 +21,7 @@ services:
     networks: [backend]
 
   api:
+    restart: unless-stopped
     build: { context: ., dockerfile: apps/api/Dockerfile }
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
@@ -37,6 +38,7 @@ services:
     networks: [backend]
 
   ai:
+    restart: unless-stopped
     build: { context: apps/ai }
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
@@ -53,6 +55,7 @@ services:
     networks: [backend]
 
   web:
+    restart: unless-stopped
     build:
       context: .
       dockerfile: apps/web/Dockerfile

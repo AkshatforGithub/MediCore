@@ -22,6 +22,9 @@ import { fhirRouter } from './modules/fhir/routes.js';
 import { notificationsRouter } from './modules/notifications/routes.js';
 import { aiRouter } from './modules/ai/routes.js';
 
+// Driver and Postgres codes that mean the database cannot be reached.
+const DB_DOWN_CODES = new Set(['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'ETIMEDOUT', 'ECONNRESET', '57P01', '57P03', '08001', '08006']);
+
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');
@@ -89,7 +92,8 @@ export function createApp() {
       return res.status(409).json({ error: { code: 'CONFLICT', message: 'This change conflicts with an existing record', requestId: req.id } });
     }
     req.log.error({ err }, 'unhandled error');
-    const dbDown = err && typeof err === 'object' && 'code' in err && ['ECONNREFUSED', '57P01', '57P03'].includes(String((err as { code: string }).code));
+    const cause = (err as { cause?: { message?: string } })?.cause ?? err;
+    const dbDown = DB_DOWN_CODES.has(String(pgCode)) || /Connection terminated|timeout exceeded when trying to connect/i.test(String((cause as { message?: string })?.message));
     res.status(dbDown ? 503 : 500).json({
       error: dbDown
         ? { code: 'SERVICE_UNAVAILABLE', message: 'Database is unavailable, try again shortly', requestId: req.id }
