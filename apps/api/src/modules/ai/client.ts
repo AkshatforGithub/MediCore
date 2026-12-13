@@ -7,8 +7,8 @@ import { AppError } from '../../lib/errors.js';
 export const aiUnavailable = () => new AppError(503, 'AI_UNAVAILABLE', 'The assistant is unavailable right now. Everything else keeps working.');
 
 /** Calls the AI service with the caller's identity and the patients they may see. */
-export async function callAi(req: Request, path: string, init: { method?: string; body?: unknown; stream?: boolean } = {}) {
-  if (process.env.AI_ENABLED === 'false') throw aiUnavailable();
+export async function callAi(req: Request, path: string, init: { method?: string; body?: unknown; stream?: boolean; aiFeature?: boolean } = {}) {
+  if (init.aiFeature !== false && process.env.AI_ENABLED === 'false') throw aiUnavailable();
   const actor = actorOf(req);
   const allowed = await clinicallyAccessiblePatientIds(actor);
   const ctrl = new AbortController();

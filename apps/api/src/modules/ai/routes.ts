@@ -7,7 +7,7 @@ import { aiFeedback, consents } from '../../db/schema.js';
 import { actorOf } from '../../lib/actor.js';
 import { assertPatientAccess, requireRole } from '../../lib/access.js';
 import { audit } from '../../lib/audit.js';
-import { forbidden } from '../../lib/errors.js';
+import { forbidden, notFound } from '../../lib/errors.js';
 import { idParam } from '../../lib/ids.js';
 import { parse } from '../../lib/validate.js';
 import { callAi, relayJson } from './client.js';
@@ -102,5 +102,18 @@ aiRouter.post('/agent/runs/:id/decision', requireRole('doctor'), async (req, res
   const { decision } = parse(decisionSchema, req.body);
   const { res: up } = await callAi(req, `/agent/runs/${id}/decision`, { body: { decision } });
   await audit(req, { action: `agent_${decision}`, resourceType: 'agent_run', resourceId: id, outcome: 'allowed' });
+  await relayJson(res, up);
+});
+
+// Operational analytics from the Python service (works even when AI features are off).
+const REPORTS = new Set(['utilization', 'wait-times', 'lab-turnaround', 'population']);
+const rangeSchema = z.object({ start: z.iso.date().optional(), end: z.iso.date().optional() });
+
+aiRouter.get('/analytics/:report', requireRole('admin', 'doctor'), async (req, res) => {
+  const report = String(req.params.report);
+  if (!REPORTS.has(report)) throw notFound('Report');
+  const q = parse(rangeSchema, req.query);
+  const qs = new URLSearchParams(Object.entries(q).filter(([, v]) => v) as [string, string][]).toString();
+  const { res: up } = await callAi(req, `/analytics/${report}${qs ? `?${qs}` : ''}`, { method: 'GET', aiFeature: false });
   await relayJson(res, up);
 });

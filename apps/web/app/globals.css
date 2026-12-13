@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+}
+
+a { color: var(--color-teal-700); }
+a:hover { color: var(--color-teal-800); }

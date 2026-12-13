@@ -25,7 +25,8 @@ def test_utilization_and_turnaround_shapes():
 def test_wait_times():
     w = client.get("/analytics/wait-times", headers=headers(7, "admin")).json()["data"]
     assert w["visits"] == 3
-    assert w["avg_wait_minutes"] == 0
+    assert w["avg_wait_minutes"] == 12.0
+    assert w["avg_lead_days"] > 0
 
 
 def test_roles_and_validation():
