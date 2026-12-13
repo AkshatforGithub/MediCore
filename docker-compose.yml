@@ -1,3 +1,5 @@
+name: medicore
+
 services:
   db:
     image: pgvector/pgvector:pg16
@@ -15,10 +17,57 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+    mem_limit: 512m
     networks: [backend]
+
+  api:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      AI_SERVICE_URL: http://ai:8001
+      AI_ENABLED: ${AI_ENABLED:-true}
+      WEB_ORIGIN: http://localhost:${WEB_PORT:-3000}
+      PORT: 4000
+    ports:
+      - "127.0.0.1:${API_PORT:-4000}:4000"
+    depends_on:
+      db: { condition: service_healthy }
+    mem_limit: 384m
+    cpus: 1.0
+    networks: [backend]
+
+  ai:
+    build: { context: apps/ai }
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      API_URL: http://api:4000
+      AI_ENABLED: ${AI_ENABLED:-true}
+      AI_PROVIDER: ${AI_PROVIDER:-mock}
+      AI_BASE_URL: ${AI_BASE_URL:-}
+      AI_MODEL: ${AI_MODEL:-}
+      AI_API_KEY: ${AI_API_KEY:-}
+    depends_on:
+      db: { condition: service_healthy }
+    mem_limit: 512m
+    cpus: 1.0
+    networks: [backend]
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:${API_PORT:-4000}
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+    depends_on:
+      api: { condition: service_healthy }
+    mem_limit: 384m
+    networks: [frontend]
 
 volumes:
   dbdata:
 
 networks:
   backend:
+  frontend:

@@ -84,13 +84,13 @@ export async function seed(db: DB = defaultDb) {
   const enc = await db.insert(s.encounters).values([
     { patientId: john.id, doctorId: asha.id, appointmentId: pastAppts[0].id, status: 'completed', reason: 'Chest pain on exertion',
       notes: 'Patient reports chest tightness when climbing stairs for 3 weeks. No pain at rest. BP 142/90. ECG shows normal sinus rhythm. Plan: lipid panel, start statin, review in 2 weeks.',
-      startedAt: plusMin(daysAgo(14, 9), 12), endedAt: plusMin(daysAgo(14, 9), 37) },
+      startedAt: plusMin(daysAgo(14, 9), 12), endedAt: plusMin(daysAgo(14, 9), 37), createdAt: plusMin(daysAgo(14, 9), 12) },
     { patientId: sara.id, doctorId: asha.id, appointmentId: pastAppts[1].id, status: 'completed', reason: 'Palpitations',
       notes: 'Intermittent palpitations after coffee. Heart rate 88, regular. Advised to reduce caffeine. CBC ordered to rule out anaemia.',
-      startedAt: plusMin(daysAgo(10, 10), 18), endedAt: plusMin(daysAgo(10, 10), 38) },
+      startedAt: plusMin(daysAgo(10, 10), 18), endedAt: plusMin(daysAgo(10, 10), 38), createdAt: plusMin(daysAgo(10, 10), 18) },
     { patientId: meera.id, doctorId: vikram.id, appointmentId: pastAppts[2].id, status: 'completed', reason: 'Fever and cough',
       notes: 'Fever 38.4C for 2 days with dry cough. Chest clear. Likely viral. Paracetamol as needed, fluids, return if worse.',
-      startedAt: plusMin(daysAgo(7, 11), 6), endedAt: plusMin(daysAgo(7, 11), 21) },
+      startedAt: plusMin(daysAgo(7, 11), 6), endedAt: plusMin(daysAgo(7, 11), 21), createdAt: plusMin(daysAgo(7, 11), 6) },
   ]).returning();
 
   await db.insert(s.diagnoses).values([
