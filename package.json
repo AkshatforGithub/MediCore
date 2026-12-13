@@ -1,0 +1,9 @@
+{
+  "name": "medicore",
+  "private": true,
+  "workspaces": ["apps/api", "apps/web"],
+  "scripts": {
+    "db:up": "docker compose up -d db",
+    "test:api": "npm test -w apps/api"
+  }
+}

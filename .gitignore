@@ -1,0 +1,28 @@
+# local tooling
+CLAUDE.md
+.claude/
+docs/superpowers/
+
+# env
+.env
+.env.*
+!.env.example
+
+# node
+node_modules/
+dist/
+.next/
+coverage/
+*.tsbuildinfo
+
+# python
+__pycache__/
+.venv/
+.pytest_cache/
+*.pyc
+htmlcov/
+.coverage
+
+# misc
+.DS_Store
+*.log
